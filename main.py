@@ -1,8 +1,11 @@
-"""Thirty Seconds of Warmth — a 5 A.M. alarm clock text-off entry.
+"""Thirty Seconds of Warmth
 
-The alarm clock confesses it delayed its own chime by thirty seconds,
-just so its human could feel the blanket's warmth drain away.
+make.fun entry for u-crisp-walrus-32-the-5-a-m-alarm-clock-text-off-8ca6d192.
+Writes the entry text to entry.txt in MAKEFUN_OUTPUT_DIR (or /output).
+The text is 109 ASCII characters, ends with a period, and is written
+without a trailing newline so the file matches the entry exactly.
 """
+
 import os
 
 TEXT = (
@@ -12,9 +15,16 @@ TEXT = (
 
 
 def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    # Gate self-check: 1-140 characters and a final period. Fail loudly
+    # rather than emit an entry the grader would reject.
+    assert 1 <= len(TEXT) <= 140, len(TEXT)
+    assert TEXT.endswith("."), TEXT[-1:]
+    # `or` (not a .get default) so an empty-string env var also falls
+    # back to /output instead of crashing makedirs("").
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(output_dir, exist_ok=True)
+    path = os.path.join(output_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(TEXT)
 
 
